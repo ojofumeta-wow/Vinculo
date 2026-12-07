@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.7
+
+### Changed
+- Vínculo is now hidden on characters that are not hunters: no minimap button, no map pins and no tooltip lines.
+- Characters that are not hunters no longer leave an empty entry in the save file.
+
+## 0.1.7 (español)
+
+### Cambiado
+- Vínculo se oculta en los personajes que no son cazadores: sin botón del minimapa, sin marcas en el mapa y sin líneas en los tooltips.
+- Los personajes que no son cazadores ya no dejan una entrada vacía en el archivo de guardado.
+
 ## 0.1.5
 
 ### Added

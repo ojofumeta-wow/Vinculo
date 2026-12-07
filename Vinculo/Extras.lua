@@ -726,6 +726,7 @@ end
 local prevLogin = ns.events.PLAYER_LOGIN
 ns.events.PLAYER_LOGIN = function(...)
     if prevLogin then prevLogin(...) end
+    if not ns.isHunter then return end
     ns:EnsureMapPins()
     ns:HookTooltip()
 end

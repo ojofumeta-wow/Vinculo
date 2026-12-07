@@ -1984,6 +1984,10 @@ end
 function UI:UpdateMinimap()
     if not Minimap then return end
     local b = self.minimap
+    if not ns.isHunter then
+        if b then b:Hide() end
+        return
+    end
     if not b then
         b = CreateFrame("Button", "VinculoMinimapButton", Minimap)
         b:SetSize(31, 31)

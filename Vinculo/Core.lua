@@ -47,7 +47,7 @@ local function safe(fn, ...)
 end
 ns.safe = safe
 
-local db, charDB
+local db, charDB, charKey
 local isHunter = false
 local inCombat = false
 local combat -- estado del combate en curso
@@ -503,9 +503,9 @@ function events.ADDON_LOADED(name)
         if db.opt[k] == nil then db.opt[k] = v end
     end
     db.chars = db.chars or {}
-    local charKey = (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
-    db.chars[charKey] = db.chars[charKey] or { pets = {}, order = {} }
-    charDB = db.chars[charKey]
+    charKey = (UnitName("player") or "?") .. "-" .. (GetRealmName() or "?")
+    -- La ficha del personaje no se guarda hasta comprobar que es cazador (así no se llena el archivo de guardado).
+    charDB = db.chars[charKey] or { pets = {}, order = {} }
     ns.db = db
     ns.charDB = charDB
     ns.lastKey = charDB.lastKey
@@ -515,7 +515,9 @@ end
 function events.PLAYER_LOGIN()
     local _, class = UnitClass("player")
     isHunter = class == "HUNTER"
+    ns.isHunter = isHunter -- Extras y UI lo consultan para no mostrar nada a otras clases
     if not isHunter then return end
+    db.chars[charKey] = charDB
     for _, e in ipairs({
         "PLAYER_ENTERING_WORLD", "UNIT_PET", "UNIT_LEVEL", "UNIT_NAME_UPDATE",
         "PET_BAR_UPDATE", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",

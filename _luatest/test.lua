@@ -329,6 +329,27 @@ ns.db.opt.minimap = false; ns.UI:UpdateMinimap()
 check(not ns.UI.minimap:IsShown(), "la opción quita el botón del minimapa")
 ns.db.opt.minimap = true
 
+-- Personaje que no es cazador: el botón del minimapa se oculta aunque la opción esté activa
+local hunterClass = UnitClass
+function UnitClass() return "Guerrero", "WARRIOR" end
+fire("PLAYER_LOGIN")
+check(not ns.isHunter and not ns.UI.minimap:IsShown(), "un no cazador no ve el botón del minimapa")
+-- Un guerrero nuevo no deja ficha en el archivo de guardado
+local hunterName = UnitName
+local chars = 0
+for _ in pairs(ns.db.chars) do chars = chars + 1 end
+function UnitName(u) if u == "player" then return "Guerrero" end return hunterName(u) end
+fire("ADDON_LOADED", "Vinculo")
+fire("PLAYER_LOGIN")
+local after = 0
+for _ in pairs(ns.db.chars) do after = after + 1 end
+check(after == chars and ns.db.chars["Guerrero-Forever"] == nil, "un no cazador no deja ficha en VinculoDB")
+UnitName = hunterName
+fire("ADDON_LOADED", "Vinculo")
+UnitClass = hunterClass
+fire("PLAYER_LOGIN")
+check(ns.isHunter and ns.UI.minimap:IsShown(), "el cazador vuelve a ver el botón del minimapa")
+
 -- Fallo 1: cambiar de mascota con la nota abierta no copia la nota
 local p3 = { guid = "Pet-0-1-1-1-5555-AAAA", name = "Zarpa", family = "Oso", level = 20, loyalty = 3 }
 S.pet = p3; fire("UNIT_PET", "player")

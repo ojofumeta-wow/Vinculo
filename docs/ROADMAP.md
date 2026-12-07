@@ -1,6 +1,6 @@
 # Roadmap de Vínculo
 
-Versión actual: **0.1.0** (beta, sin probar en el juego real).
+Versión actual: **0.1.7**. La Fase 0 de abajo es histórica: la 0.1.x ya está publicada y probada en Forever.
 Marca cada tarea con `[x]` cuando la termines.
 
 ## Objetivo técnico
@@ -103,6 +103,9 @@ Estado de las APIs según esa fuente (declarada no significa probada en el juego
 ### Versión 0.1.6 (6 de noviembre de 2026, probada por el autor en Forever)
 - [x] Progreso por zona en el Códice, habilidades de la mascota (libro de la mascota con rango, confirmado en Forever), tamaño del libro (comando y ajustes), filtro y páginas en Deseos, ajustes en tres apartados, ánimo movido a la línea de estado.
 - [ ] Pendiente: ruta de habilidades (siguiente rango y qué bestia lo enseña). Falta tabla de nombres/IDs en español.
+
+### Versión 0.1.7 (7 de diciembre de 2026, solo probada con los tests)
+- [x] Vínculo se oculta en personajes que no son cazadores (botón del minimapa, marcas del mapa, tooltips) y ya no guarda una ficha vacía de ellos en `VinculoDB`.
 
 ### Ideas para después (no pedidas todavía)
 - Catálogo visual del Bestiario con modelos 3D (empezar con una ventana de prueba de 12–24 bestias; datos de volcados CMaNGOS/AzerothCore, ojo con las licencias).
@@ -272,6 +275,6 @@ Evitar:
 
 Cosas que se pensaron pero no se harán por ahora:
 
-- Botón en el minimapa: descartado para mantener la interfaz limpia.
+- Botón en el minimapa: se descartó al principio, pero existe (activado por defecto, se quita en ajustes).
 - Contar enemigos muertos: Forever no deja leer el registro de combate.
 - Cualquier aviso que diga qué hacer en combate: va contra las normas de addons de Forever.
