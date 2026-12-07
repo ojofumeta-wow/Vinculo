@@ -257,6 +257,7 @@ local OPTION_GROUPS = {
         { "talk", L.OPT_TALK },
         { "beastTip", L.OPT_TIP },
         { "mapPins", L.OPT_PINS },
+        { "bubble", L.OPT_BUBBLE },
     } },
     { title = "OPT_TAB_BOOK", list = {
         { "minimap", L.OPT_MINIMAP },
@@ -950,6 +951,9 @@ function UI:BuildPage()
         prevAction = b
         return b
     end
+
+    local caress = action(L.BTN_CARESS, INK_SOFT)
+    caress:SetScript("OnClick", function() ns:Caress() end)
 
     local share = action(L.BTN_SHARE, INK_SOFT)
     share:SetScript("OnClick", function() ns:Share(ns:GetPet(UI.selectedKey)) end)

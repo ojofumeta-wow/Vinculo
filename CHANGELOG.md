@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.8
+
+### Added
+- Cuddle your pet: "Cuddle" button on its page or `/vinculo cuddle`. It answers, every cuddle is counted, round numbers (50, 100, 250...) go into its story, and 100 cuddles unlock a new achievement ("Cuddly"). 15 seconds between cuddles, never in combat.
+- Your pet comments on the time of day (night and morning), on returning to a zone it already knows, and when you beat a foe that used to beat you.
+- Speech bubble above your pet (experimental, off by default; turn it on in Settings > Pet). It sits on the pet's nameplate when the game provides one, otherwise at a fixed spot on screen.
+
+## 0.1.8 (español)
+
+### Añadido
+- Acariciar a tu mascota: botón "Acariciar" en su página o `/vinculo acariciar`. Responde, cada caricia se cuenta, las cifras redondas (50, 100, 250...) quedan en su historia y 100 caricias dan un logro nuevo ("Mimosa"). 15 segundos entre caricias y nunca en combate.
+- Tu mascota comenta la hora del día (noche y mañana), cuando vuelve a una zona que ya conoce y cuando vences a un rival que antes te vencía.
+- Burbuja de habla sobre la mascota (experimental, apagada por defecto; se activa en Ajustes > Mascota). Se coloca en su placa de nombre si el juego la da; si no, en un punto fijo de la pantalla.
 ## 0.1.7
 
 ### Changed

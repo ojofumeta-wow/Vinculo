@@ -94,16 +94,54 @@ local TALK_RULES = {
     level = { 30, 1 }, boss = { 30, 1 }, revive = { 30, 1 }, sad = { 120, 1 },
     prey = { 300, 1 }, streak = { 300, 1 }, happy = { 600, 1 },
     zone = { 600, 0.5 }, feed = { 600, 0.3 },
+    ["return"] = { 600, 0.3 }, revenge = { 300, 1 },
+    night = { 1800, 0.5 }, morning = { 1800, 0.5 },
+    caress = { 0, 1 },
 }
 local LOGIN_QUIET = 20 -- al entrar hay muchas lecturas seguidas; nada de hablar
 local lastTalk, quietUntil = -math.huge, 0
 local pendingTalk
 
-local function speak(msg)
+-- Burbuja de habla (experimental, desactivada por defecto): se ancla a la placa de nombre de la mascota si el
+-- cliente la da; si no, queda fija en pantalla. Todo va en pcall: si algo falla, solo no sale la burbuja.
+local bubble, bubbleToken = nil, 0
+local BUBBLE_SECONDS = 6
+
+local function showBubble(line)
+    if not (ns.db and ns.db.opt.bubble) or not line then return end
+    pcall(function()
+        if not bubble then
+            bubble = CreateFrame("Frame", nil, UIParent)
+            bubble:SetFrameStrata("TOOLTIP")
+            bubble:SetSize(190, 40)
+            local bg = bubble:CreateTexture(nil, "BACKGROUND")
+            bg:SetAllPoints()
+            bg:SetColorTexture(0.93, 0.87, 0.7, 0.92)
+            local fs = bubble:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            fs:SetPoint("TOPLEFT", 6, -5)
+            fs:SetPoint("BOTTOMRIGHT", -6, 5)
+            fs:SetTextColor(0.2, 0.12, 0.05)
+            fs:SetWordWrap(true)
+            bubble.text = fs
+        end
+        bubble.text:SetText(line)
+        bubble:ClearAllPoints()
+        local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit and C_NamePlate.GetNamePlateForUnit("pet")
+        if plate then bubble:SetPoint("BOTTOM", plate, "TOP", 0, 8)
+        else bubble:SetPoint("CENTER", UIParent, "CENTER", 0, 170) end
+        bubble:Show()
+        bubbleToken = bubbleToken + 1
+        local mine = bubbleToken
+        C_Timer.After(BUBBLE_SECONDS, function() if mine == bubbleToken then bubble:Hide() end end)
+    end)
+end
+
+local function speak(msg, line)
     local info = ChatTypeInfo and ChatTypeInfo.MONSTER_SAY
     local r, g, b = 1, 1, 0.62
     if info and info.r then r, g, b = info.r, info.g, info.b end
     DEFAULT_CHAT_FRAME:AddMessage(msg, r, g, b)
+    showBubble(line)
 end
 
 -- Nunca se envía a otros jugadores: solo AddMessage a tu ventana de chat.
@@ -111,20 +149,53 @@ function ns:Say(pet, kind, ...)
     local rule, lines = TALK_RULES[kind], L.TALK and L.TALK[kind]
     if not rule or not lines or not ns.db.opt.talk or pet.retired or pet.key ~= ns.activeKey then return end
     local now = GetTime()
-    if now < quietUntil and kind ~= "tamed" then return end
+    if now < quietUntil and kind ~= "tamed" and kind ~= "caress" then return end
     if now - lastTalk < rule[1] or math.random() > rule[2] then return end
     local ok, line = pcall(string.format, lines[math.random(#lines)], ...)
     if not ok then return end
     lastTalk = now
     local msg = L.TALK_SAYS:format(pet.name, line)
     -- En combate el chat va lleno: la frase espera a que termine.
-    if InCombatLockdown and InCombatLockdown() then pendingTalk = msg else speak(msg) end
+    if InCombatLockdown and InCombatLockdown() then pendingTalk = { msg, line } else speak(msg, line) end
+end
+
+-- Acariciar a la mascota: cuenta, responde y, cada cierto número, queda en la historia.
+local CARESS_COOLDOWN = 15
+local CARESS_MILESTONES = { [50] = true, [100] = true, [250] = true, [500] = true, [1000] = true }
+local lastCaress = -math.huge
+
+function ns:Caress()
+    if not ns.isHunter then return end
+    local pet = self:GetPet(ns.activeKey)
+    if not pet or pet.retired then self:Print(L.CARESS_NOPET) return end
+    if InCombatLockdown and InCombatLockdown() then self:Print(L.CARESS_COMBAT) return end
+    local now = GetTime()
+    if now - lastCaress < CARESS_COOLDOWN then self:Print(L.CARESS_WAIT:format(pet.name)) return end
+    lastCaress = now
+    local s = pet.stats
+    s.caresses = (s.caresses or 0) + 1
+    if CARESS_MILESTONES[s.caresses] then self:Log(pet, "EV_CARESS", s.caresses, pet.name) end
+    if ns.db.opt.talk then self:Say(pet, "caress") else self:Print(L.CARESS_SILENT:format(pet.name)) end
+    self:CheckAchievements(pet)
+    self:Changed()
+end
+
+-- De vez en cuando, un comentario según la hora del jugador (nunca en combate; Say ya limita la frecuencia).
+function ns:Ambient()
+    if not ns.isHunter or (InCombatLockdown and InCombatLockdown()) then return end
+    local pet = self:GetPet(ns.activeKey)
+    if not pet or pet.retired then return end
+    local h = tonumber(date("%H"))
+    if not h then return end
+    if h >= 22 or h < 5 then self:Say(pet, "night")
+    elseif h >= 6 and h < 12 then self:Say(pet, "morning") end
 end
 
 local onLogin = ns.events.PLAYER_LOGIN
 ns.events.PLAYER_LOGIN = function(...)
     quietUntil = GetTime() + LOGIN_QUIET
     onLogin(...)
+    if ns.isHunter then C_Timer.NewTicker(300, function() ns:Ambient() end) end
 end
 
 local onCombatEnd = ns.events.PLAYER_REGEN_ENABLED
@@ -133,7 +204,7 @@ ns.events.PLAYER_REGEN_ENABLED = function(...)
     if pendingTalk then
         local msg = pendingTalk
         pendingTalk = nil
-        C_Timer.After(1.5, function() speak(msg) end)
+        C_Timer.After(1.5, function() speak(msg[1], msg[2]) end)
     end
 end
 

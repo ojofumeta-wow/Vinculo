@@ -1,6 +1,6 @@
 # Roadmap de Vínculo
 
-Versión actual: **0.1.7**. La Fase 0 de abajo es histórica: la 0.1.x ya está publicada y probada en Forever.
+Versión actual: **0.1.8**. La Fase 0 de abajo es histórica: la 0.1.x ya está publicada y probada en Forever.
 Marca cada tarea con `[x]` cuando la termines.
 
 ## Objetivo técnico
@@ -107,9 +107,15 @@ Estado de las APIs según esa fuente (declarada no significa probada en el juego
 ### Versión 0.1.7 (7 de diciembre de 2026, solo probada con los tests)
 - [x] Vínculo se oculta en personajes que no son cazadores (botón del minimapa, marcas del mapa, tooltips) y ya no guarda una ficha vacía de ellos en `VinculoDB`.
 
+### Versión 0.1.8 (7 de diciembre de 2026, solo probada con los tests)
+Objetivo: que la mascota se sienta viva e interactiva (decidido con el autor; la Fase 3 de comunidad queda aparcada).
+- [x] Acariciar (botón y `/vinculo acariciar`), respuesta de la mascota, hitos en la historia y logro "Mimosa" (22 logros).
+- [x] Comentarios nuevos: hora del día, volver a una zona conocida, vencer a un némesis.
+- [x] Burbuja de habla experimental (opción apagada por defecto).
+- [ ] Probar en Forever: el botón Acariciar cabe en la fila de acciones, la burbuja se ancla a la placa de nombre de la mascota (`C_NamePlate.GetNamePlateForUnit("pet")`), `date("%H")` da la hora local.
+
 ### Ideas para después (no pedidas todavía)
 - Catálogo visual del Bestiario con modelos 3D (empezar con una ventana de prueba de 12–24 bestias; datos de volcados CMaNGOS/AzerothCore, ojo con las licencias).
-- Burbuja de habla de la mascota (prototipo anclado a la placa de nombre).
 
 ### Promoción (TikTok)
 - [x] Vídeo `dist/video/vinculo-tiktok-clip-qwen.mp4` (35 s, voz Qwen3-TTS) listo; lo sube el autor. Texto, hashtags y etiqueta de contenido IA: ver conversación/`dist/video`.

@@ -49,7 +49,7 @@ A hand-drawn book with leather pet tabs, ink-style controls and its own fonts. O
 - **The day you met**: date and zone where you tamed (or first summoned) your pet.
 - **Stats**: 8 stat medallions with a one-line story of your pet; hover for all 12 (fights survived, bosses defeated, zones and dungeons visited, time together, time in combat, meals, falls, revives and best streak).
 - **History**: a dated timeline of your adventure – level ups, loyalty, first boss kills, new zones, renames…
-- **21 achievements** of its own, like *Best friend*, *Untouchable* or *A year of adventures*, shown as medals with progress towards the next one.
+- **22 achievements** of its own, like *Best friend*, *Untouchable* or *A year of adventures*, shown as medals with progress towards the next one.
 - **Journeys**: every zone you have visited together, grouped by continent.
 - **Personality**: your pet becomes *Glutton*, *Reckless*, *Wanderer*, *Giantslayer*, *Tireless*, *Unbreakable*, *Loyal* or *Faithful* depending on how you play together.
 - **Anniversaries** and a short **weekly summary**, one chat line each.

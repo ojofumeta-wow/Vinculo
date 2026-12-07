@@ -1,6 +1,6 @@
 # Vínculo – Diario de tu mascota (WoW: Forever)
 
-Guarda la historia de cada mascota de cazador: el día y el lugar en que os conocisteis, combates superados, jefes derrotados, zonas y mazmorras visitadas, tiempo juntos, comidas, caídas y resurrecciones, 21 logros propios y una línea del tiempo de vuestra aventura.
+Guarda la historia de cada mascota de cazador: el día y el lugar en que os conocisteis, combates superados, jefes derrotados, zonas y mazmorras visitadas, tiempo juntos, comidas, caídas y resurrecciones, 22 logros propios y una línea del tiempo de vuestra aventura.
 
 ## Sin molestar
 

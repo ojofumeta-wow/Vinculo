@@ -36,6 +36,7 @@ ns.ACHIEVEMENTS = {
     { id = "loyalty_max",  icon = "Ability_Hunter_BeastTaming",      check = field("loyalty", 6) },
     { id = "feeds_100",    icon = "INV_Misc_Food_14",                check = stat("feeds", 100) },
     { id = "revive_10",    icon = "Ability_Hunter_BeastSoothe",      check = stat("revives", 10) },
+    { id = "caress_100",   icon = "Ability_Hunter_BeastSoothe",      check = stat("caresses", 100) },
     { id = "anniv_1m",     icon = "INV_Misc_Note_01",                check = field("months", 1) },
     { id = "anniv_1y",     icon = "INV_Misc_Gift_01",                check = field("months", 12) },
 }

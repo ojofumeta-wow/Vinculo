@@ -23,6 +23,7 @@ local DEFAULT_OPTIONS = {
     beastTip = true,    -- datos de la bestia en su tooltip
     scale = 1,          -- tamaño de la ventana del diario (0.7 a 1.3)
     mapPins = true,     -- marcas de tus bestias deseadas en el mapa del mundo
+    bubble = false,     -- burbuja de habla sobre la mascota (experimental)
 }
 local PREY_MILESTONES = { [10] = true, [25] = true, [50] = true, [100] = true, [250] = true, [500] = true, [1000] = true }
 
@@ -335,6 +336,8 @@ local function visitZone(pet)
             pet.zoneCount = pet.zoneCount + 1
             ns:Log(pet, "EV_ZONE", zone)
             ns:Talk(pet, "zone", zone)
+        else
+            ns:Talk(pet, "return", zone)
         end
     end
 end
@@ -651,7 +654,8 @@ function events.PLAYER_REGEN_ENABLED()
                     if c.preyType then count(pet, "preyTypes", c.preyType) end
                     -- Familia de la bestia derrotada: alimenta el Códice (se guarda con una clave fija, no localizada)
                     if c.preyFamily then count(pet, "preyFamilies", ns.FamilyKey and ns:FamilyKey(c.preyFamily) or c.preyFamily) end
-                    if PREY_MILESTONES[n] then ns:Talk(pet, "prey", c.prey, n) end
+                    if PREY_MILESTONES[n] then ns:Talk(pet, "prey", c.prey, n)
+                    elseif pet.nemesis and (pet.nemesis[c.prey] or 0) >= 2 then ns:Talk(pet, "revenge", c.prey) end
                 end
             end
             ns:CheckAchievements(pet)
@@ -750,6 +754,8 @@ SlashCmdList.VINCULO = function(msg)
         ns:Changed()
     elseif msg == "compartir" or msg == "share" then
         ns:Share(ns:GetPet(ns.activeKey or ns.lastKey))
+    elseif msg == "acariciar" or msg == "cuddle" or msg == "mimos" then
+        ns:Caress()
     elseif msg == "tarjeta" or msg == "card" then
         ns.UI:Card(ns:GetPet(ns.activeKey or ns.lastKey))
     elseif msg == "semana" or msg == "week" then

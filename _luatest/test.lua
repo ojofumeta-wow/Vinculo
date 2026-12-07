@@ -54,6 +54,8 @@ GameTooltip = stub()
 local now = 1000
 function GetTime() return now end
 C_Timer = { NewTicker = function() end, After = function(_, fn) fn() end }
+-- Sin azar: las frases con probabilidad menor que 1 no salen y siempre se elige la primera línea
+math.random = function(a, b) if a then return 1 end return 0.99 end
 
 -- Estado simulado
 local S = {
@@ -791,4 +793,50 @@ S.pet = nil
 huargo.loyaltyText = "(Nivel de lealtad 1) Rebelde"
 ns.UI.selectedKey = huargo.key; ns.UI:Refresh()
 check(ns.UI.subText._text:find("Rebelde") and not ns.UI.subText._text:find("Nivel de lealtad"), "la línea de nivel no lleva el paréntesis de lealtad: " .. tostring(ns.UI.subText._text))
+
+-- Caricias
+S.pet = { guid = "Pet-0-1-1-1-9001-MIMOS", name = "Mimos", family = "Wolf", level = 10 }
+fire("UNIT_PET", "player")
+local mimos = ns:GetPet(ns.activeKey)
+check(mimos and mimos.name == "Mimos", "mascota de prueba para las caricias")
+now = now + 5000
+ns:Caress()
+check(mimos.stats.caresses == 1 and printed[#printed]:find("Mimos dice: Mmm"), "acariciar cuenta y la mascota responde")
+ns:Caress()
+check(mimos.stats.caresses == 1 and printed[#printed]:find("ración de mimos"), "acariciar tiene un respiro")
+InCombatLockdown = function() return true end
+now = now + 100
+ns:Caress()
+check(mimos.stats.caresses == 1 and printed[#printed]:find("combate"), "en combate no se acaricia")
+InCombatLockdown = nil
+ns.db.opt.talk = false
+now = now + 100
+ns:Caress()
+check(mimos.stats.caresses == 2 and printed[#printed]:find("Acaricias a Mimos"), "con el habla apagada, la caricia sale como aviso")
+ns.db.opt.talk = true
+SlashCmdList.VINCULO("acariciar")
+check(mimos.stats.caresses == 2, "/vinculo acariciar respeta el respiro")
+for _ = 1, 98 do now = now + 100; ns:Caress() end
+check(mimos.stats.caresses == 100 and mimos.achievements.caress_100, "100 caricias dan el logro Mimosa")
+local milestone = false
+for _, e in ipairs(mimos.timeline) do if e.e == "EV_CARESS" then milestone = true end end
+check(milestone, "las caricias redondas quedan en la historia")
+
+-- Burbuja de habla (opcional)
+ns.db.opt.bubble = true
+now = now + 100
+ns:Caress()
+local bubbleFrame = frames[#frames]
+check(bubbleFrame.text and bubbleFrame.text._text == "Mmm... sigue, sigue.", "la burbuja muestra la frase si está activada")
+ns.db.opt.bubble = false
+
+-- Comentarios según la hora
+local realDate, realRandom = date, math.random
+date = function() return "23" end
+math.random = function(a) if a then return 1 end return 0 end
+now = now + 5000
+local sBefore = says()
+ns:Ambient()
+check(says() == sBefore + 1 and printed[#printed]:find("noche"), "de noche la mascota comenta la noche")
+date, math.random = realDate, realRandom
 print("\nTODAS LAS PRUEBAS PASAN")
